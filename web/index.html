@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rate Limit Lab — token bucket em C#/.NET</title>
+  <meta name="description" content="Simulador de rate limiting token bucket no navegador; no repositório, a mesma lógica em C#/.NET com testes e Minimal API devolvendo 429 + Retry-After." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="pagina">
+    <header class="topo">
+      <span class="selo"><span class="ponto"></span>demo local · C#/.NET no repositório</span>
+      <h1>Rate limit sem mistério: token bucket</h1>
+      <p class="sub">Cada chave (IP, usuário, API key) tem um balde com 10 fichas. Cada requisição
+        consome 1, e as fichas voltam a 1 por segundo. Rajada curta passa; abuso contínuo
+        recebe <strong>429</strong> com <strong>Retry-After</strong>. Testa aí: manda uma rajada e vê o balde esvaziar.</p>
+    </header>
+
+    <section class="cartao" aria-label="Simulador de requisições">
+      <div class="balde-linha">
+        <div>
+          <span class="rotulo">Fichas no balde</span>
+          <div class="fichas" id="fichas" aria-hidden="true"></div>
+        </div>
+        <span class="score" id="placar">10 restantes</span>
+      </div>
+      <div class="barra" aria-hidden="true"><div id="barra-fichas"></div></div>
+      <div class="acoes">
+        <button id="uma" class="primario" type="button">Enviar 1 requisição</button>
+        <button id="rajada" class="secundario" type="button">Rajada de 15</button>
+        <button id="reset" class="secundario" type="button">Resetar balde</button>
+      </div>
+      <div id="log" class="log" aria-live="polite"></div>
+    </section>
+
+    <section class="grade" aria-label="Como funciona">
+      <article class="cartao passo">
+        <span class="numero">1</span>
+        <h2>Rajada permitida</h2>
+        <p>Até 10 requisições de uma vez passam. Cliente legítimo que abre a tela e dispara várias chamadas não é punido.</p>
+      </article>
+      <article class="cartao passo">
+        <span class="numero">2</span>
+        <h2>Recarga constante</h2>
+        <p>1 ficha por segundo, sem timer: a recarga é calculada na hora da requisição, pelo tempo que passou.</p>
+      </article>
+      <article class="cartao passo">
+        <span class="numero">3</span>
+        <h2>429 educado</h2>
+        <p>Sem ficha, a API responde 429 com Retry-After e X-RateLimit-Remaining — o cliente sabe quando tentar de novo.</p>
+      </article>
+    </section>
+
+    <footer class="rodape">
+      <p>Projeto pessoal de estudo · código no GitHub:
+        <a href="https://github.com/LowM1nt/rate-limit-lab-dotnet">LowM1nt/rate-limit-lab-dotnet</a></p>
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
