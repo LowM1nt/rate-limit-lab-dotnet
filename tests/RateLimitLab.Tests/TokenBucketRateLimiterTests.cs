@@ -82,6 +82,29 @@ public class TokenBucketRateLimiterTests
         Assert.Equal(150, resultados.Count(r => !r.Allowed));
     }
 
+    [Fact]
+    public void Rejeita_recarga_nao_finita()
+    {
+        // NaN passaria num "<= 0" comum e envenenaria o balde em silêncio;
+        // infinito recarregaria tudo na hora, anulando o limite.
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new TokenBucketRateLimiter(10, double.NaN, new ManualClock()));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new TokenBucketRateLimiter(10, double.PositiveInfinity, new ManualClock()));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => new TokenBucketRateLimiter(10, double.NegativeInfinity, new ManualClock()));
+    }
+
+    [Fact]
+    public void Rejeita_chave_vazia_ou_nula()
+    {
+        var limiter = new TokenBucketRateLimiter(capacity: 1, refillPerSecond: 1, new ManualClock());
+
+        Assert.ThrowsAny<ArgumentException>(() => limiter.TryAcquire(""));
+        Assert.ThrowsAny<ArgumentException>(() => limiter.TryAcquire("   "));
+        Assert.ThrowsAny<ArgumentException>(() => limiter.TryAcquire(null!));
+    }
+
     [Theory]
     [InlineData(0, 1)]
     [InlineData(-1, 1)]

@@ -41,7 +41,7 @@ public sealed class TokenBucketRateLimiter
     {
         if (capacity <= 0)
             throw new ArgumentOutOfRangeException(nameof(capacity), "A capacidade precisa ser positiva.");
-        if (refillPerSecond <= 0)
+        if (!double.IsFinite(refillPerSecond) || refillPerSecond <= 0)
             throw new ArgumentOutOfRangeException(nameof(refillPerSecond), "A recarga precisa ser positiva.");
 
         _capacity = capacity;
